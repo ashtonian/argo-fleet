@@ -8,6 +8,6 @@
 # e.g. --build-context docker.io/ashtonian/charmap:2.0.0=oci-layout://<dir>.
 FROM docker.io/ashtonian/charmap:2.0.0@sha256:74df476a9a2dd40e46c550935da25e76bbc75e308b383e03061c91c23a6bdabc AS charmap
 
-FROM ghcr.io/crumbhole/argocd-lovely-plugin-cmp:v2.0.0@sha256:7fb7711233d2aa76505bca5930b056bce6f4d0c18a2d905af98d10ee0094e894
+FROM ghcr.io/crumbhole/argocd-lovely-plugin-cmp:v2.0.1@sha256:f964298e4583299239ed449537030d4c6057e763c01a5f1b7fd347557ed4deb5
 COPY --from=charmap /usr/local/bin/charmap /usr/local/bin/charmap
 COPY plugin.yaml /home/argocd/cmp-server/config/plugin.yaml
