@@ -1411,7 +1411,7 @@ Application; lovely names it with a token in each application's
 
 ## CI
 
-`.github/workflows/ci.yaml` runs on every pull request and push to `main`:
+`.github/workflows/ci.yaml` checks each PR and push to `main`. Changes confined to `lovely/` or its E2E script need only the CMP cluster. Changes confined to `native/` or its E2E script need only the native cluster. Shared inputs and unavailable comparisons run both.
 
 - **static**: actionlint; shellcheck on the scripts and the plugin's
   `generate` script; `scripts/kustomize-build.sh`, which builds every
@@ -1508,7 +1508,7 @@ Docker's implicit GitHub artifact upload is disabled; the build-record action
 exports the exact Buildx record with seven-day retention. Image publishing,
 attestations and build caches keep their existing contracts.
 
-The Artifact storage workflow checks repository access and a byte-for-byte
+Run `gh workflow run artifacts.yml` after changing runner or storage settings to check repository access and a byte-for-byte
 upload/download round trip. Artifact summaries provide the manifest key and digest;
 retrieve new artifacts with the shared download action or authenticated operator
 S3 access. `gh run download` applies only to older GitHub-stored artifacts. On an

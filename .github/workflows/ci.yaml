@@ -26,12 +26,28 @@ env:
 
 jobs:
   static:
+    outputs:
+      deployment: ${{ steps.deployment.outputs.only }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - id: deployment
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          only=both
+          if git rev-parse --verify --quiet "$BASE^{commit}" && ! git diff --quiet "$BASE" HEAD; then
+            if git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)lovely/**' ':(exclude)scripts/e2e.sh'; then
+              only='cmp'
+            elif git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)native/**' ':(exclude)scripts/e2e-native.sh'; then
+              only=native
+            fi
+          fi
+          echo "only=$only" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: "1.27.x"
@@ -94,6 +110,7 @@ jobs:
   # from this commit with every token replaced, that a changed value applies
   # with no restart, and that a missing value or identity changes nothing.
   e2e:
+    if: needs.static.outputs.deployment != 'native'
     needs: [static, render]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -125,6 +142,7 @@ jobs:
   # that a bad revision, a missing value or an incomplete identity changes
   # nothing it should not.
   e2e-native:
+    if: needs.static.outputs.deployment != 'cmp'
     needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 30
