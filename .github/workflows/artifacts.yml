@@ -1,10 +1,5 @@
 name: Artifact storage
 on:
-  push:
-    branches: [main]
-    paths: ['.github/**']
-  pull_request:
-    paths: ['.github/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   contract:
-    if: github.actor_id == '4212452' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.actor_id == '4212452'
     uses: ashtonian/go-ci-actions/.github/workflows/artifact-consumer.yml@ce77d25782e078b8e9a5d4ed2e6c53c4ae54927c # v1.6.4
     with:
       runner: ubuntu-latest
