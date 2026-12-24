@@ -35,7 +35,7 @@ repoServer:
     - name: lovely-charmap
       # Built from lovely/cmp (argocd-lovely-plugin, charmap and the plugin
       # configuration) by the CMP image workflow, which prints the digest.
-      image: ghcr.io/ashtonian/argo-fleet-lovely-cmp:2.0.0@sha256:611c7c1673c933ef7ad499eb8c9a75b51ca765be5b04acb2e11c048404dc35cd
+      image: ghcr.io/ashtonian/argo-fleet-lovely-cmp:3.0.0@sha256:1793dd2667299194457da5413fdee00941bd7601d7e2e9bfe667c4e505f35daf
       command: [/var/run/argocd/argocd-cmp-server]
       env:
         # Directory, relative to the repository root, in which charmap
