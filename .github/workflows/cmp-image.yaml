@@ -2,7 +2,7 @@ name: CMP image
 
 # Publishes lovely/cmp as ghcr.io/ashtonian/argo-fleet-lovely-cmp:<version>
 # when a cmp-v<version> tag is pushed, e.g. cmp-v1.0.0. Each platform is
-# checked to run a charmap built for it before the job succeeds. Pin the
+# checked to run a charmap built for it, then the image is signed. Pin the
 # digest from the job summary in lovely/argocd-values.yaml.
 
 on:
@@ -79,4 +79,17 @@ jobs:
             echo "$platform: $out"
             [[ $out == *" $platform" ]] || { echo "::error::$platform image runs charmap for ${out##* }"; exit 1; }
           done
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # Keyless: the certificate names this workflow and the tag it ran for,
+      # and Sigstore's public log keeps the signature.
+      - name: Sign the image
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cosign sign --yes "$REF"
+          cosign verify "$REF" \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
           echo "Pin: \`$IMAGE:$VERSION@${REF#*@}\`" >> "$GITHUB_STEP_SUMMARY"

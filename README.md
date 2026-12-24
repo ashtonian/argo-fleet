@@ -742,6 +742,18 @@ and ships Helm 3 as `/usr/local/bin/helm3` (see `LOVELY_HELM_PATH` in the
 [configuration reference](#configuration-reference)). Applications cannot
 choose it themselves, because the plugin drops their lovely settings.
 
+Every version after 2.0.0 is signed with [cosign](https://docs.sigstore.dev/),
+without a key: the certificate names the release workflow and the version's
+tag, and Sigstore's public log keeps the signature. To check one before
+pinning it:
+
+```sh
+version=<version> digest=sha256:<digest>
+cosign verify "ghcr.io/ashtonian/argo-fleet-lovely-cmp@$digest" \
+  --certificate-identity "https://github.com/ashtonian/argo-fleet/.github/workflows/cmp-image.yaml@refs/tags/cmp-v$version" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 The sidecar runs as UID 999 with a read-only root filesystem, no
 capabilities and the RuntimeDefault seccomp profile. It meets the restricted
 Pod Security Standard, which the CI end-to-end test enforces. Its scratch
@@ -1473,7 +1485,8 @@ Application; lovely names it with a token in each application's
     label fails generation, while every Application and workload stays.
 
 `.github/workflows/cmp-image.yaml` publishes the plugin image on a
-`cmp-v<version>` tag, after checking each platform runs its own charmap.
+`cmp-v<version>` tag, after checking each platform runs its own charmap, and
+signs it ([how to verify it](#the-plugin-sidecar-image)).
 Dependabot (`.github/dependabot.yml`) proposes updates to the actions and the
 plugin image's bases.
 
