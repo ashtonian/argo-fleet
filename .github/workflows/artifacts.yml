@@ -18,7 +18,7 @@ concurrency:
 jobs:
   contract:
     if: github.actor_id == '4212452' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    uses: ashtonian/go-ci-actions/.github/workflows/artifact-consumer.yml@ce77d25782e078b8e9a5d4ed2e6c53c4ae54927c # v1.6.4
+    uses: ashtonian/go-ci-actions/.github/workflows/artifact-consumer.yml@e2ebb0c6e843a93e2c86fb8fce29916ac187df2b # v1.20.0
     with:
       runner: ubuntu-latest
     secrets:
