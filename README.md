@@ -12,8 +12,8 @@ tooling, are compared under [Other patterns](#other-patterns).
 
 Tested with Argo CD 3.5.4 (argo-cd chart 10.10.2, argocd-apps chart 2.0.6,
 bundled Kustomize 5.8.1) on Kubernetes 1.36, External Secrets 2.12.0,
-argocd-lovely-plugin 2.0.0 and [charmap](https://github.com/ashtonian/charmap)
-2.0.0. On every change, CI installs the lovely and native approaches into
+argocd-lovely-plugin 2.0.1 and [charmap](https://github.com/ashtonian/charmap)
+2.0.1. On every change, CI installs the lovely and native approaches into
 kind clusters, the native one with External Secrets delivering the identity.
 The overlay and matrix manifests are built and validated against Argo CD's
 schemas.
@@ -741,6 +741,18 @@ The image renders Helm charts with Helm 4, as argocd-lovely-plugin 2 does,
 and ships Helm 3 as `/usr/local/bin/helm3` (see `LOVELY_HELM_PATH` in the
 [configuration reference](#configuration-reference)). Applications cannot
 choose it themselves, because the plugin drops their lovely settings.
+
+Every version after 2.0.0 is signed with [cosign](https://docs.sigstore.dev/),
+without a key: the certificate names the release workflow and the version's
+tag, and Sigstore's public log keeps the signature. To check one before
+pinning it:
+
+```sh
+version=<version> digest=sha256:<digest>
+cosign verify "ghcr.io/ashtonian/argo-fleet-lovely-cmp@$digest" \
+  --certificate-identity "https://github.com/ashtonian/argo-fleet/.github/workflows/cmp-image.yaml@refs/tags/cmp-v$version" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 The sidecar runs as UID 999 with a read-only root filesystem, no
 capabilities and the RuntimeDefault seccomp profile. It meets the restricted
@@ -1472,8 +1484,15 @@ Application; lovely names it with a token in each application's
   - deleting the ExternalSecret keeps the Secret, and removing the group
     label fails generation, while every Application and workload stays.
 
+Both end-to-end tests pull Argo CD's Redis from Docker Hub, not from the
+chart's repository on Amazon ECR Public. ECR Public caps unauthenticated
+pulls by source address, and a hosted runner shares its address with other
+repositories, so the pull is refused with `429 Too Many Requests` once the
+cap is spent.
+
 `.github/workflows/cmp-image.yaml` publishes the plugin image on a
-`cmp-v<version>` tag, after checking each platform runs its own charmap.
+`cmp-v<version>` tag, after checking each platform runs its own charmap, and
+signs it ([how to verify it](#the-plugin-sidecar-image)).
 Dependabot (`.github/dependabot.yml`) proposes updates to the actions and the
 plugin image's bases.
 

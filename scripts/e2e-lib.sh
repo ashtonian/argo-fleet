@@ -32,6 +32,8 @@ dump() {
   kubectl get secrets -n argocd -l argocd.argoproj.io/secret-type=cluster \
     -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}  labels: {.metadata.labels}{"\n"}  annotations: {.metadata.annotations}{"\n"}{end}' || true
   kubectl get pods -A -o wide || true
+  # Why a pod is not running, such as an image the registry refused, is in its events.
+  kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp || true
   kubectl logs -n argocd -l app.kubernetes.io/component=repo-server --all-containers --tail=200 || true
   kubectl logs -n argocd -l app.kubernetes.io/component=applicationset-controller --tail=100 || true
   echo "::endgroup::"
@@ -46,8 +48,13 @@ prepare_namespace() {
 
 # install_argocd VALUES: installs the argo-cd chart and waits for it.
 install_argocd() {
+  # The chart's Redis repository is on Amazon ECR Public, which caps
+  # unauthenticated pulls by source address. A hosted runner shares its
+  # address, so the pull is refused with 429 once others have spent the cap.
+  # Docker Hub serves the same official image.
   helm install argocd argo-cd --repo "$argo_helm" --version "$argo_cd_chart" \
-    --namespace argocd --values "$1" --wait --timeout 10m
+    --namespace argocd --values "$1" \
+    --set redis.image.repository=docker.io/library/redis --wait --timeout 10m
 }
 
 # install_external_secrets: installs External Secrets and waits for it.
