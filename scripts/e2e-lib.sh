@@ -32,6 +32,8 @@ dump() {
   kubectl get secrets -n argocd -l argocd.argoproj.io/secret-type=cluster \
     -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}  labels: {.metadata.labels}{"\n"}  annotations: {.metadata.annotations}{"\n"}{end}' || true
   kubectl get pods -A -o wide || true
+  # Why a pod is not running, such as an image the registry refused, is in its events.
+  kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp || true
   kubectl logs -n argocd -l app.kubernetes.io/component=repo-server --all-containers --tail=200 || true
   kubectl logs -n argocd -l app.kubernetes.io/component=applicationset-controller --tail=100 || true
   echo "::endgroup::"
