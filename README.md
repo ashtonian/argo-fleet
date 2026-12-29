@@ -12,8 +12,8 @@ tooling, are compared under [Other patterns](#other-patterns).
 
 Tested with Argo CD 3.5.4 (argo-cd chart 10.10.2, argocd-apps chart 2.0.6,
 bundled Kustomize 5.8.1) on Kubernetes 1.36, External Secrets 2.12.0,
-argocd-lovely-plugin 2.0.0 and [charmap](https://github.com/ashtonian/charmap)
-2.0.0. On every change, CI installs the lovely and native approaches into
+argocd-lovely-plugin 2.0.1 and [charmap](https://github.com/ashtonian/charmap)
+2.0.1. On every change, CI installs the lovely and native approaches into
 kind clusters, the native one with External Secrets delivering the identity.
 The overlay and matrix manifests are built and validated against Argo CD's
 schemas.
