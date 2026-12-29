@@ -1484,6 +1484,12 @@ Application; lovely names it with a token in each application's
   - deleting the ExternalSecret keeps the Secret, and removing the group
     label fails generation, while every Application and workload stays.
 
+Both end-to-end tests pull Argo CD's Redis from Docker Hub, not from the
+chart's repository on Amazon ECR Public. ECR Public caps unauthenticated
+pulls by source address, and a hosted runner shares its address with other
+repositories, so the pull is refused with `429 Too Many Requests` once the
+cap is spent.
+
 `.github/workflows/cmp-image.yaml` publishes the plugin image on a
 `cmp-v<version>` tag, after checking each platform runs its own charmap, and
 signs it ([how to verify it](#the-plugin-sidecar-image)).
