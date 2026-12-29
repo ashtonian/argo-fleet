@@ -12,8 +12,8 @@ tooling, are compared under [Other patterns](#other-patterns).
 
 Tested with Argo CD 3.5.4 (argo-cd chart 10.10.2, argocd-apps chart 2.0.6,
 bundled Kustomize 5.8.1) on Kubernetes 1.36, External Secrets 2.12.0,
-argocd-lovely-plugin 2.0.0 and [charmap](https://github.com/ashtonian/charmap)
-2.0.0. On every change, CI installs the lovely and native approaches into
+argocd-lovely-plugin 2.0.1 and [charmap](https://github.com/ashtonian/charmap)
+2.0.1. On every change, CI installs the lovely and native approaches into
 kind clusters, the native one with External Secrets delivering the identity.
 The overlay and matrix manifests are built and validated against Argo CD's
 schemas.
@@ -1483,6 +1483,12 @@ Application; lovely names it with a token in each application's
   - an entry without a group fails the ExternalSecret and changes nothing;
   - deleting the ExternalSecret keeps the Secret, and removing the group
     label fails generation, while every Application and workload stays.
+
+Both end-to-end tests pull Argo CD's Redis from Docker Hub, not from the
+chart's repository on Amazon ECR Public. ECR Public caps unauthenticated
+pulls by source address, and a hosted runner shares its address with other
+repositories, so the pull is refused with `429 Too Many Requests` once the
+cap is spent.
 
 `.github/workflows/cmp-image.yaml` publishes the plugin image on a
 `cmp-v<version>` tag, after checking each platform runs its own charmap, and
